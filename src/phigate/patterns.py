@@ -17,7 +17,8 @@ DETECTORS = {
     "SSN": re.compile(r"\b\d{3}[- ]\d{2}[- ]\d{4}\b"),
     "SSN_CONTEXT": re.compile(r"(?i)\bssn\b[^\d]{0,12}(\d{9})\b"),
     "PHONE": re.compile(r"\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b"),
-    "EMAIL": re.compile(r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b"),
+    # (?:[\w-]+\.)+ takes every dotted label, so "co.uk" is redacted whole.
+    "EMAIL": re.compile(r"\b[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}\b"),
     "MRN": re.compile(r"(?i)\bmrn[:# ]*\d{6,10}\b"),
     "MEMBER_ID": re.compile(r"\b[A-Z]{3}\d{9}\b"),
     "DOB": re.compile(r"(?i)\b(?:dob|date of birth|born)\b[^\d]{0,10}(\d{1,2}/\d{1,2}/\d{4})"),

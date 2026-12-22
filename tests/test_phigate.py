@@ -1,3 +1,8 @@
+import sys
+
+import pytest
+
+from phigate.__main__ import main
 from phigate.patterns import detect, redact
 from phigate.eval import evaluate, load_corpus
 from phigate.gate import check
@@ -17,6 +22,24 @@ def test_redaction_replaces_with_typed_placeholders():
     assert "[PHONE]" in text and "[EMAIL]" in text
     assert "480-555-0142" not in text and "a@b.test" not in text
     assert len(findings) == 2
+
+
+@pytest.mark.parametrize("email", [
+    "jane@hospital.test", "jane@hospital.co.uk", "jane.doe+x@mail.clinic.example.test",
+])
+def test_whole_email_domain_is_redacted(email):
+    text, findings = redact(f"Email {email}, then call.")
+    assert text == "Email [EMAIL], then call."
+    assert findings == [("EMAIL", email)]
+
+
+def test_redact_command_never_prints_matched_values(monkeypatch, capsys):
+    values = ["480-555-0142", "480-555-0143", "jane@hospital.co.uk"]
+    monkeypatch.setattr(sys, "argv", ["phigate", "redact", *values])
+    main()
+    captured = capsys.readouterr()
+    assert captured.out == "[PHONE] [PHONE] [EMAIL]\n"
+    assert captured.err == "  redacted EMAIL: 1\n  redacted PHONE: 2\n"
 
 
 def test_corpus_integrity():
