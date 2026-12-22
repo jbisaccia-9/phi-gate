@@ -6,14 +6,16 @@ them accordingly (recall bar higher than precision bar).
 """
 import json
 import pathlib
+from importlib.resources import files
 from .patterns import detect
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+# files() finds data inside the installed package, wherever pip put it.
+CORPUS = files("phigate") / "data" / "corpus.jsonl"
 
 
 def load_corpus():
     return [json.loads(l) for l in
-            (ROOT / "data" / "corpus.jsonl").read_text().splitlines() if l.strip()]
+            CORPUS.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def evaluate():
@@ -32,6 +34,7 @@ def evaluate():
               "recall": round(recall, 4), "precision": round(precision, 4),
               "missed": [f"{c}: {t} {v}" for c, (t, v) in misses],
               "known_false_positives": [f"{c}: {t} {v}" for c, (t, v) in extras]}
-    out = ROOT / "results"; out.mkdir(exist_ok=True)
+    # Written where the command runs, not into the installed package.
+    out = pathlib.Path("results"); out.mkdir(exist_ok=True)
     (out / "report.json").write_text(json.dumps(report, indent=2))
     return report

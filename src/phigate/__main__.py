@@ -1,6 +1,7 @@
 """CLI:  python -m phigate scan  (eval report) | gate | redact "some text" """
 import json
 import sys
+from collections import Counter
 from . import eval as ev, gate
 from .patterns import redact
 
@@ -17,8 +18,9 @@ def main():
     elif cmd == "redact":
         text, findings = redact(" ".join(sys.argv[2:]))
         print(text)
-        for kind, value in findings:
-            print(f"  redacted {kind}: {value}", file=sys.stderr)
+        # Counts only: stderr often ends up in logs, so never print the values.
+        for kind, n in sorted(Counter(kind for kind, _ in findings).items()):
+            print(f"  redacted {kind}: {n}", file=sys.stderr)
     else:
         sys.exit(f"unknown command {cmd!r}")
 

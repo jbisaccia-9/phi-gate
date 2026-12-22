@@ -1,14 +1,14 @@
 # Results
 
-Generated 2026-08-21 by `scripts/make_results.py` — every block below is captured command output, not prose.
+Generated 2026-12-22 by `scripts/make_results.py` — every block below is captured command output, not prose.
 
 ## Unit tests
 
 `python -m pytest -q` — exit 0, OK
 
 ```
-.....                                                                    [100%]
-5 passed in 0.01s
+.........                                                                [100%]
+9 passed in 0.01s
 ```
 
 ## Redaction gate on the labeled corpus

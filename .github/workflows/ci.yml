@@ -14,3 +14,10 @@ jobs:
       - run: pytest -q
       - run: python -m phigate suite
       - run: python -m phigate gate
+      # A normal (non-editable) install, run outside the repo, must also work.
+      - run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install -q .
+          cd "$RUNNER_TEMP"
+          clean/bin/python -m phigate gate
+          clean/bin/python -m phigate suite
